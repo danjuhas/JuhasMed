@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Settings,
   Shield,
-  Stethoscope,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AnalyticsOverview } from '../components/AnalyticsOverview';
@@ -32,7 +31,7 @@ import { OperationsList } from '../components/OperationsList';
 import { QuickAppointmentModal } from '../components/QuickAppointmentModal';
 import { SettingsOverview } from '../components/SettingsOverview';
 import { SummaryCards } from '../components/SummaryCards';
-import { Badge, Button, Card, PullToRefresh, SegmentedControl } from '../components/ui';
+import { Badge, BrandLogo, Button, Card, PullToRefresh, SegmentedControl } from '../components/ui';
 import { usePreferences } from '../contexts/PreferencesContext';
 import { useToast } from '../contexts/ToastContext';
 import { useCare } from '../hooks/useCare';
@@ -289,9 +288,7 @@ export function Dashboard() {
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 text-slate-950 shadow-lg shadow-emerald-500/20">
-              <Stethoscope className="h-5 w-5" />
-            </div>
+            <BrandLogo size="sm" />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-bold tracking-tight text-slate-100 sm:text-base">

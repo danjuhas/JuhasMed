@@ -11,3 +11,4 @@ export {
   type SegmentedOption,
 } from './SegmentedControl';
 export { PullToRefresh, type PullToRefreshProps } from './PullToRefresh';
+export { BrandLogo, type BrandLogoProps } from './BrandLogo';

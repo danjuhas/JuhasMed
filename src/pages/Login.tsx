@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Stethoscope } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Card, Input } from '../components/ui';
+import { BrandLogo, Button, Card, Input } from '../components/ui';
 import { useToast } from '../contexts/ToastContext';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -42,9 +41,7 @@ export function Login() {
     <div className="flex min-h-dvh items-center justify-center bg-slate-900 px-4 py-8">
       <Card className="w-full max-w-md space-y-6" padding="lg">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 text-slate-950 shadow-lg shadow-emerald-500/20">
-            <Stethoscope className="h-6 w-6" />
-          </div>
+          <BrandLogo size="lg" className="mx-auto" />
           <h1 className="mt-4 text-xl font-bold text-slate-100">{t('auth.loginTitle')}</h1>
           <p className="mt-1 text-xs text-slate-400">{t('auth.loginSubtitle')}</p>
         </div>

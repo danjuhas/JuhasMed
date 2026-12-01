@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { CheckCircle2, Stethoscope } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card } from '../components/ui';
+import { Badge, BrandLogo, Button, Card } from '../components/ui';
 import { usePreferences } from '../contexts/PreferencesContext';
 import { useInventory } from '../hooks/useInventory';
 import { buildDefaultCategories } from '../data/demoSeed';
@@ -30,9 +30,7 @@ export function Onboarding() {
     <div className="flex min-h-dvh items-center justify-center bg-slate-900 px-4 py-8">
       <Card heroColor="sky" className="w-full max-w-lg space-y-6" padding="lg">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 text-slate-950 shadow-lg">
-            <Stethoscope className="h-6 w-6" />
-          </div>
+          <BrandLogo size="lg" className="mx-auto" />
           <h1 className="mt-4 text-xl font-bold text-slate-100">{t('onboarding.title')}</h1>
           <p className="mt-1.5 text-xs text-slate-300">{t('onboarding.subtitle')}</p>
         </div>
