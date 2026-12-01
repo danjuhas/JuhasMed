@@ -1,0 +1,10 @@
+{
+  "name": "JuhasMed — Integrated Clinic Management",
+  "short_name": "JuhasMed",
+  "description": "Mobile-first PWA for integrated clinic management: appointments, clinical operations, FEFO batch tracking, and inventory analytics.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": []
+}
