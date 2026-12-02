@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PreferencesProvider } from './contexts/PreferencesContext';
 import { ToastProvider } from './contexts/ToastContext';
@@ -22,6 +23,7 @@ export function App() {
             <Route path="/logout" element={<Logout />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <Analytics />
         </BrowserRouter>
       </ToastProvider>
     </PreferencesProvider>
