@@ -63,6 +63,7 @@
     "inProgressNow": "{{count}} in progress"
   },
   "home": {
+    "greeting": "Hello, {{name}}",
     "today": "Today",
     "thisWeek": "This Week",
     "upcomingCare": "Appointments",
@@ -323,6 +324,7 @@
   "common": {
     "cancel": "Cancel",
     "save": "Save",
+    "edit": "Edit",
     "close": "Close",
     "delete": "Delete",
     "filter": "Filter",

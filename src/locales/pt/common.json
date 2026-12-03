@@ -63,6 +63,7 @@
     "inProgressNow": "{{count}} em atendimento"
   },
   "home": {
+    "greeting": "Olá, {{name}}",
     "today": "Hoje",
     "thisWeek": "Esta Semana",
     "upcomingCare": "Atendimentos",
@@ -323,6 +324,7 @@
   "common": {
     "cancel": "Cancelar",
     "save": "Salvar",
+    "edit": "Editar",
     "close": "Fechar",
     "delete": "Excluir",
     "filter": "Filtrar",

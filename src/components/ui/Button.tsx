@@ -13,20 +13,21 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-sky-500 text-slate-950 hover:bg-sky-400 active:bg-sky-600 font-semibold shadow-sm shadow-sky-500/20',
+    'border border-transparent bg-sky-500 text-slate-950 hover:bg-sky-400 active:bg-sky-600 font-semibold shadow-sm shadow-sky-500/20',
   emerald:
-    'bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:bg-emerald-600 font-semibold shadow-sm shadow-emerald-500/20',
+    'border border-transparent bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:bg-emerald-600 font-semibold shadow-sm shadow-emerald-500/20',
   secondary:
     'bg-slate-800 text-slate-100 border border-slate-700 hover:bg-slate-700 active:bg-slate-600',
   danger:
     'bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 active:bg-rose-500/30',
-  ghost: 'bg-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100',
+  ghost:
+    'border border-transparent bg-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs rounded-xl gap-1.5',
-  md: 'px-4 py-2.5 text-sm rounded-xl gap-2',
-  lg: 'px-5 py-3 text-base rounded-2xl gap-2.5',
+  sm: 'h-9 px-3 text-xs rounded-xl gap-1.5 whitespace-nowrap',
+  md: 'h-[42px] px-4 text-sm rounded-xl gap-2 whitespace-nowrap',
+  lg: 'h-12 px-5 text-base rounded-2xl gap-2.5 whitespace-nowrap',
 };
 
 export function Button({

@@ -46,9 +46,13 @@ import type { Appointment, DashboardTab, MovementType, Operation } from '../type
 import {
   calculateCarePeriodSummary,
   getAppointmentsForPeriod,
-  type DashboardCarePeriod,
 } from '../utils/careCalculations';
-import { formatCurrency, formatQuantity, formatShortDate } from '../utils/format';
+import {
+  formatCurrency,
+  formatFullTodayDate,
+  formatQuantity,
+  formatShortDate,
+} from '../utils/format';
 import { buildInviteLink, canAccessTab, getAllowedMovementTypes } from '../utils/permissions';
 import { buildInventoryAlerts, calculateInventorySummary } from '../utils/stockCalculations';
 
@@ -73,7 +77,6 @@ export function Dashboard() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isFabMenuOpen, setIsFabMenuOpen] = useState(false);
   const fabContainerRef = useRef<HTMLDivElement>(null);
-  const [carePeriod, setCarePeriod] = useState<DashboardCarePeriod>('week');
   const [isQuickApptOpen, setIsQuickApptOpen] = useState(false);
 
   useEffect(() => {
@@ -117,7 +120,7 @@ export function Dashboard() {
   }>({ isOpen: false, operationId: null, notes: '' });
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null);
 
-  const showBackToTop = useScrollThreshold(240);
+  const showBackToTop = useScrollThreshold(120);
 
   const {
     role,
@@ -136,6 +139,10 @@ export function Dashboard() {
       setActiveTab('home');
     }
   }, [activeTab, role]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   const allowedMovementTypes = useMemo(() => getAllowedMovementTypes(role), [role]);
 
@@ -238,8 +245,8 @@ export function Dashboard() {
   );
 
   const periodAppointments = useMemo(
-    () => getAppointmentsForPeriod(appointments, carePeriod),
-    [appointments, carePeriod]
+    () => getAppointmentsForPeriod(appointments, 'week'),
+    [appointments]
   );
 
   const careSummary = useMemo(
@@ -283,7 +290,7 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-900 pb-24 text-slate-100 md:pb-10">
+    <div className="min-h-dvh bg-slate-900 pb-36 text-slate-100 md:pb-10">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -353,23 +360,21 @@ export function Dashboard() {
         <main className="mx-auto max-w-6xl space-y-5 px-4 py-5">
           {activeTab === 'home' && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <SegmentedControl<DashboardCarePeriod>
-                  value={carePeriod}
-                  onChange={setCarePeriod}
-                  options={[
-                    { value: 'today', label: t('home.today') },
-                    { value: 'week', label: t('home.thisWeek') },
-                  ]}
-                />
-                <div className="flex items-center gap-2">
+              <div className="hidden lg:flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="truncate text-lg font-semibold text-slate-100">
+                    {t('home.greeting', { name: currentUser.displayName })}
+                  </h2>
+                  <p className="text-xs text-slate-400">{formatFullTodayDate(language)}</p>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                   {permissions.canManageAppointments && (
                     <Button
                       variant="secondary"
                       size="sm"
                       leftIcon={<CalendarClock className="h-4 w-4 text-sky-400" />}
                       onClick={() => setIsQuickApptOpen(true)}
-                      className="hidden sm:inline-flex"
                     >
                       {t('care.newAppointment')}
                     </Button>
@@ -379,7 +384,6 @@ export function Dashboard() {
                     size="sm"
                     leftIcon={<ClipboardList className="h-4 w-4" />}
                     onClick={() => openExecuteOperationModal(null)}
-                    className="hidden sm:inline-flex"
                   >
                     {t('operations.executeOperation')}
                   </Button>
@@ -389,7 +393,6 @@ export function Dashboard() {
                       size="sm"
                       leftIcon={<Plus className="h-4 w-4" />}
                       onClick={() => openMovementModal('in')}
-                      className="hidden sm:inline-flex"
                     >
                       {t('movements.registerEntry')}
                     </Button>
@@ -399,7 +402,6 @@ export function Dashboard() {
                     size="sm"
                     leftIcon={<Minus className="h-4 w-4" />}
                     onClick={() => openMovementModal('out')}
-                    className="hidden sm:inline-flex"
                   >
                     {t('movements.registerExit')}
                   </Button>
@@ -427,7 +429,7 @@ export function Dashboard() {
 
               {/* Upcoming Care / Appointments Command Widget */}
               <DashboardAgendaCard
-                period={carePeriod}
+                period="week"
                 appointments={periodAppointments}
                 doctors={doctors}
                 patients={patients}
@@ -757,17 +759,17 @@ export function Dashboard() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={t('app.backToTop')}
-          className="fixed bottom-20 left-4 z-30 flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/95 px-3.5 py-2 text-xs font-medium text-slate-200 shadow-xl backdrop-blur-sm transition-colors hover:bg-slate-700 md:bottom-6 cursor-pointer"
+          className="fixed max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 left-4 z-40 flex h-11 w-11 items-center justify-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/95 text-xs font-medium text-slate-200 shadow-xl backdrop-blur-sm transition-colors hover:bg-slate-700 md:h-auto md:w-auto md:px-3.5 md:py-2 cursor-pointer"
         >
-          <ArrowUp className="h-3.5 w-3.5 text-sky-400" />
-          <span>{t('app.backToTop')}</span>
+          <ArrowUp className="h-4 w-4 text-sky-400 md:h-3.5 md:w-3.5" />
+          <span className="hidden md:inline">{t('app.backToTop')}</span>
         </button>
       )}
 
       {/* Floating Action Button (FAB) for Quick Stock Entry / Exit */}
       <div
         ref={fabContainerRef}
-        className="fixed right-4 bottom-20 z-30 flex flex-col items-end gap-2 md:bottom-6"
+        className="fixed right-4 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 z-40 flex flex-col items-end gap-2"
       >
         {isFabMenuOpen && (
           <div className="flex flex-col items-end gap-2">

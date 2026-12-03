@@ -140,11 +140,19 @@ export function SettingsOverview({
     setMemberRole('operator');
   };
 
+  const hasRightColumn = permissions.canManageCategories || permissions.canManageTeam;
+
   return (
     <div className="space-y-4">
       <h2 className="text-base font-semibold text-slate-100">{t('settings.title')}</h2>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <div
+        className={
+          hasRightColumn
+            ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'
+            : 'max-w-2xl space-y-4'
+        }
+      >
         {/* Preferences & Demo Role Switcher */}
         <Card className="space-y-5">
           {showDemoRoleSwitcher && (
@@ -293,217 +301,214 @@ export function SettingsOverview({
           </div>
         </Card>
 
-        {/* Admin Only: Custom Categories */}
-        {permissions.canManageCategories && (
-          <Card className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-                <Tag className="h-4 w-4 text-purple-400" />
-                <span>{t('settings.categoriesTitle')}</span>
-              </div>
-              <span className="text-xs text-slate-400 tabular-nums">{categories.length}</span>
-            </div>
+        {/* Right Column (Admin): Categories + Team & Permissions */}
+        {hasRightColumn && (
+          <div className="space-y-4">
+            {permissions.canManageCategories && (
+              <Card className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                  <Tag className="h-4 w-4 text-purple-400" />
+                  <span>{t('settings.categoriesTitle')}</span>
+                </div>
 
-            <form
-              onSubmit={(e) => void handleAddCategory(e)}
-              className="flex flex-col gap-2.5 sm:flex-row sm:items-end"
-            >
-              <div className="flex-1">
-                <Input
-                  label={t('settings.categoryName')}
-                  value={catName}
-                  onChange={(e) => setCatName(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-slate-300">
-                  {t('settings.categoryColor')}
-                </span>
-                <div
-                  role="radiogroup"
-                  aria-label={t('settings.categoryColor')}
-                  className="flex h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3"
+                <form
+                  onSubmit={(e) => void handleAddCategory(e)}
+                  className="flex flex-col gap-2.5 sm:flex-row sm:items-end"
                 >
-                  {COLOR_SWATCHES.map((swatch) => {
-                    const selected = catColor === swatch.value;
+                  <div className="flex-1">
+                    <Input
+                      label={t('settings.categoryName')}
+                      value={catName}
+                      onChange={(e) => setCatName(e.target.value)}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-xs font-medium text-slate-300">
+                      {t('settings.categoryColor')}
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label={t('settings.categoryColor')}
+                      className="flex h-[42px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3"
+                    >
+                      {COLOR_SWATCHES.map((swatch) => {
+                        const selected = catColor === swatch.value;
+                        return (
+                          <button
+                            key={swatch.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            aria-label={swatch.value}
+                            onClick={() => setCatColor(swatch.value)}
+                            className={`flex h-6 w-6 items-center justify-center rounded-full transition-transform cursor-pointer ${swatch.bgClass} ${
+                              selected
+                                ? 'scale-110 ring-2 ring-white ring-offset-2 ring-offset-slate-900'
+                                : 'opacity-75 hover:opacity-100 hover:scale-105'
+                            }`}
+                          >
+                            {selected && (
+                              <Check className="h-3.5 w-3.5 text-slate-950 stroke-[3]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <Button type="submit" variant="emerald" leftIcon={<Plus className="h-4 w-4" />}>
+                    {t('settings.addCategory')}
+                  </Button>
+                </form>
+
+                {categories.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {categories.map((cat) => {
+                      const count = itemCountByCategory[cat.id] ?? 0;
+                      return (
+                        <Badge
+                          key={cat.id}
+                          color={cat.color}
+                          className="max-w-full py-1.5 pl-3 pr-1.5 text-xs"
+                        >
+                          <span className="truncate">{cat.name}</span>
+                          <span className="ml-1 opacity-75 tabular-nums">({count})</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingConfirm({ kind: 'category', id: cat.id, name: cat.name })
+                            }
+                            aria-label={`Delete ${cat.name}`}
+                            className="ml-1 rounded-full p-0.5 transition-colors hover:bg-white/15 cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </Badge>
+                      );
+                    })}
+                  </div>
+                )}
+              </Card>
+            )}
+
+            {permissions.canManageTeam && (
+              <Card className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                  <Users className="h-4 w-4 text-sky-400" />
+                  <span>{t('settings.teamTitle')}</span>
+                </div>
+
+                <form onSubmit={(e) => void handleAddMember(e)} className="space-y-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <Input
+                      label={t('settings.memberEmail')}
+                      type="email"
+                      required
+                      placeholder="equipe@clinica.com"
+                      value={memberEmail}
+                      onChange={(e) => setMemberEmail(e.target.value)}
+                    />
+                    <Input
+                      label={t('settings.memberName')}
+                      placeholder="Enf. Ana"
+                      value={memberName}
+                      onChange={(e) => setMemberName(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:items-end">
+                    <Select
+                      label={t('settings.memberRole')}
+                      value={memberRole}
+                      onChange={(e) => setMemberRole(e.target.value as UserRole)}
+                      options={[
+                        { value: 'operator', label: t('roles.operator') },
+                        { value: 'admin', label: t('roles.admin') },
+                      ]}
+                    />
+                    <Button
+                      type="submit"
+                      variant="emerald"
+                      className="w-full"
+                      leftIcon={<Plus className="h-4 w-4" />}
+                    >
+                      {t('settings.addMember')}
+                    </Button>
+                  </div>
+                </form>
+
+                <div className="divide-y divide-slate-700/70 rounded-xl border border-slate-700/80 bg-slate-900/40">
+                  {members.map((member) => {
+                    const isActiveMember = Boolean(member.user_id);
+                    const isAdminRole = member.role === 'admin';
                     return (
-                      <button
-                        key={swatch.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        aria-label={swatch.value}
-                        onClick={() => setCatColor(swatch.value)}
-                        className={`flex h-6 w-6 items-center justify-center rounded-full transition-transform cursor-pointer ${swatch.bgClass} ${
-                          selected
-                            ? 'scale-110 ring-2 ring-white ring-offset-2 ring-offset-slate-900'
-                            : 'opacity-75 hover:opacity-100 hover:scale-105'
-                        }`}
-                      >
-                        {selected && <Check className="h-3.5 w-3.5 text-slate-950 stroke-[3]" />}
-                      </button>
+                      <div key={member.id} className="space-y-1.5 px-3.5 py-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <p className="truncate text-sm font-medium text-slate-100">
+                              {member.display_name || member.email}
+                            </p>
+                            <Badge color={isActiveMember ? 'emerald' : 'amber'}>
+                              {isActiveMember
+                                ? t('settings.memberActive')
+                                : t('settings.memberPending')}
+                            </Badge>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <Select
+                              aria-label={`Role for ${member.email}`}
+                              value={member.role}
+                              onChange={(e) =>
+                                void onUpdateMemberRole(member.id, e.target.value as UserRole)
+                              }
+                              className={`!h-8 w-28 px-2.5 text-xs font-medium ${
+                                isAdminRole
+                                  ? '!border-purple-500/40 !text-purple-200'
+                                  : '!border-sky-500/40 !text-sky-200'
+                              }`}
+                              options={[
+                                { value: 'admin', label: t('roles.admin') },
+                                { value: 'operator', label: t('roles.operator') },
+                              ]}
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPendingConfirm({
+                                  kind: 'member',
+                                  id: member.id,
+                                  name: member.display_name || member.email,
+                                })
+                              }
+                              aria-label={`Remove ${member.email}`}
+                              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="min-w-0 truncate text-xs text-slate-400">{member.email}</p>
+                          {!isActiveMember && (
+                            <button
+                              type="button"
+                              onClick={() => onCopyInviteLink(member.email)}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-medium text-sky-400 transition-colors hover:bg-sky-500/10 hover:text-sky-300 cursor-pointer"
+                            >
+                              <Link2 className="h-3.5 w-3.5" />
+                              <span>{t('settings.copyInvite')}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
-              </div>
-              <Button type="submit" variant="emerald" leftIcon={<Plus className="h-4 w-4" />}>
-                {t('settings.addCategory')}
-              </Button>
-            </form>
-
-            {categories.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {categories.map((cat) => {
-                  const count = itemCountByCategory[cat.id] ?? 0;
-                  return (
-                    <Badge
-                      key={cat.id}
-                      color={cat.color}
-                      className="max-w-full py-1.5 pl-3 pr-1.5 text-xs"
-                    >
-                      <span className="truncate">{cat.name}</span>
-                      <span className="ml-1 opacity-75 tabular-nums">({count})</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPendingConfirm({ kind: 'category', id: cat.id, name: cat.name })
-                        }
-                        aria-label={`Delete ${cat.name}`}
-                        className="ml-1 rounded-full p-0.5 transition-colors hover:bg-white/15 cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </Badge>
-                  );
-                })}
-              </div>
+              </Card>
             )}
-          </Card>
+          </div>
         )}
       </div>
-
-      {/* Admin Only: Team & Permissions Management */}
-      {permissions.canManageTeam && (
-        <Card className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <Users className="h-4 w-4 text-sky-400" />
-            <span>{t('settings.teamTitle')}</span>
-          </div>
-
-          <form
-            onSubmit={(e) => void handleAddMember(e)}
-            className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end"
-          >
-            <div className="sm:col-span-4">
-              <Input
-                label={t('settings.memberEmail')}
-                type="email"
-                required
-                placeholder="equipe@clinica.com"
-                value={memberEmail}
-                onChange={(e) => setMemberEmail(e.target.value)}
-              />
-            </div>
-            <div className="sm:col-span-3">
-              <Input
-                label={t('settings.memberName')}
-                placeholder="Enf. Ana"
-                value={memberName}
-                onChange={(e) => setMemberName(e.target.value)}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Select
-                label={t('settings.memberRole')}
-                value={memberRole}
-                onChange={(e) => setMemberRole(e.target.value as UserRole)}
-                options={[
-                  { value: 'operator', label: t('roles.operator') },
-                  { value: 'admin', label: t('roles.admin') },
-                ]}
-              />
-            </div>
-            <div className="sm:col-span-3">
-              <Button
-                type="submit"
-                variant="emerald"
-                className="w-full"
-                leftIcon={<Plus className="h-4 w-4" />}
-              >
-                {t('settings.addMember')}
-              </Button>
-            </div>
-          </form>
-
-          <div className="divide-y divide-slate-700/70 rounded-xl border border-slate-700/80 bg-slate-900/40">
-            {members.map((member) => {
-              const isActiveMember = Boolean(member.user_id);
-              return (
-                <div
-                  key={member.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-sm font-medium text-slate-100">
-                        {member.display_name || member.email}
-                      </p>
-                      <Badge color={isActiveMember ? 'emerald' : 'amber'}>
-                        {isActiveMember
-                          ? t('settings.memberActive')
-                          : t('settings.memberPending')}
-                      </Badge>
-                    </div>
-                    <p className="truncate text-xs text-slate-400">{member.email}</p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {!isActiveMember && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        leftIcon={<Link2 className="h-3.5 w-3.5 text-sky-400" />}
-                        onClick={() => onCopyInviteLink(member.email)}
-                      >
-                        {t('settings.copyInvite')}
-                      </Button>
-                    )}
-                    <Badge color={member.role === 'admin' ? 'purple' : 'sky'}>
-                      {t(`roles.${member.role}`)}
-                    </Badge>
-                    <Select
-                      aria-label={`Role for ${member.email}`}
-                      value={member.role}
-                      onChange={(e) =>
-                        void onUpdateMemberRole(member.id, e.target.value as UserRole)
-                      }
-                      className="py-1.5 text-xs"
-                      options={[
-                        { value: 'admin', label: t('roles.admin') },
-                        { value: 'operator', label: t('roles.operator') },
-                      ]}
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPendingConfirm({
-                          kind: 'member',
-                          id: member.id,
-                          name: member.display_name || member.email,
-                        })
-                      }
-                      aria-label={`Remove ${member.email}`}
-                      className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      )}
 
       <ConfirmModal
         isOpen={Boolean(pendingConfirm)}

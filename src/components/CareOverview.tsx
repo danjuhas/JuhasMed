@@ -336,7 +336,7 @@ export function CareOverview({
         {subTab === 'appointments' && permissions.canManageAppointments && (
           <Button
             variant="emerald"
-            size="sm"
+            size="md"
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => openNewAppointment()}
           >
@@ -346,7 +346,7 @@ export function CareOverview({
         {subTab === 'patients' && permissions.canManagePatients && (
           <Button
             variant="emerald"
-            size="sm"
+            size="md"
             leftIcon={<UserPlus className="h-4 w-4" />}
             onClick={openNewPatient}
           >
@@ -356,7 +356,7 @@ export function CareOverview({
         {subTab === 'doctors' && permissions.canManageDoctors && (
           <Button
             variant="emerald"
-            size="sm"
+            size="md"
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={openNewDoctor}
           >
@@ -369,8 +369,8 @@ export function CareOverview({
       {subTab === 'appointments' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
-            <div className="flex items-end gap-2 sm:col-span-5">
-              <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-5 sm:flex-nowrap">
+              <div className="min-w-[140px] flex-1">
                 <Input
                   type="date"
                   aria-label={t('care.fields.date')}
@@ -380,14 +380,14 @@ export function CareOverview({
               </div>
               <Button
                 variant={dateFilter === todayKey ? 'primary' : 'secondary'}
-                size="sm"
+                size="md"
                 onClick={() => setDateFilter(todayKey)}
               >
                 {t('care.today')}
               </Button>
               <Button
                 variant={dateFilter === '' ? 'primary' : 'secondary'}
-                size="sm"
+                size="md"
                 onClick={() => setDateFilter('')}
               >
                 {t('care.allDates')}
@@ -477,53 +477,54 @@ export function CareOverview({
                       </Badge>
                     </div>
 
-                    {permissions.canManageAppointments && (
-                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-700/70 pt-2.5">
-                        {appt.status === 'scheduled' && (
+                    {permissions.canManageAppointments && isActive && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700/70 pt-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Button
                             variant="secondary"
                             size="sm"
-                            leftIcon={<Play className="h-3.5 w-3.5 text-amber-400" />}
-                            onClick={() => void onUpdateAppointmentStatus(appt.id, 'in_progress')}
+                            leftIcon={<Pencil className="h-3.5 w-3.5 text-slate-300" />}
+                            onClick={() => openEditAppointment(appt)}
                           >
-                            {t('care.actions.start')}
+                            {t('common.edit')}
                           </Button>
-                        )}
-                        {isActive && (
-                          <>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            leftIcon={<XCircle className="h-3.5 w-3.5" />}
+                            onClick={() =>
+                              setPendingConfirm({
+                                kind: 'appointment',
+                                id: appt.id,
+                                patientName: patient?.name ?? '-',
+                                time: formatTimeHHMM(appt.scheduled_at),
+                              })
+                            }
+                          >
+                            {t('care.actions.cancel')}
+                          </Button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {appt.status === 'scheduled' && (
                             <Button
-                              variant="emerald"
+                              variant="secondary"
                               size="sm"
-                              leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                              onClick={() => void handleCompleteAppointment(appt)}
+                              leftIcon={<Play className="h-3.5 w-3.5 text-amber-400" />}
+                              onClick={() => void onUpdateAppointmentStatus(appt.id, 'in_progress')}
                             >
-                              {t('care.actions.complete')}
+                              {t('care.actions.start')}
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              leftIcon={<Pencil className="h-3.5 w-3.5" />}
-                              onClick={() => openEditAppointment(appt)}
-                            >
-                              {t('common.save') === 'Salvar' ? 'Editar' : 'Edit'}
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              leftIcon={<XCircle className="h-3.5 w-3.5" />}
-                              onClick={() =>
-                                setPendingConfirm({
-                                  kind: 'appointment',
-                                  id: appt.id,
-                                  patientName: patient?.name ?? '-',
-                                  time: formatTimeHHMM(appt.scheduled_at),
-                                })
-                              }
-                            >
-                              {t('care.actions.cancel')}
-                            </Button>
-                          </>
-                        )}
+                          )}
+                          <Button
+                            variant="emerald"
+                            size="sm"
+                            leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                            onClick={() => void handleCompleteAppointment(appt)}
+                          >
+                            {t('care.actions.complete')}
+                          </Button>
+                        </div>
                       </div>
                     )}
                   </Card>

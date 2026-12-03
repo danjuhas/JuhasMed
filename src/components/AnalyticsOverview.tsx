@@ -141,7 +141,7 @@ export function AnalyticsOverview({
             variant="secondary"
             size="sm"
             leftIcon={<FileText className="h-4 w-4" />}
-            onClick={() => exportMovementsToPDF(movements, items, language, currency)}
+            onClick={() => void exportMovementsToPDF(movements, items, language, currency, executions)}
           >
             {t('analytics.exportPdf')}
           </Button>
