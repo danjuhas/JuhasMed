@@ -57,3 +57,16 @@ export function formatMonthYear(
     year: 'numeric',
   }).format(date);
 }
+
+export function formatFullTodayDate(
+  language: SupportedLanguage = 'pt',
+  date: Date = new Date()
+): string {
+  const locale = LOCALE_MAP[language] ?? 'pt-BR';
+  const formatted = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}

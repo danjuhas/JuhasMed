@@ -19,7 +19,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       role="tablist"
-      className={`inline-flex rounded-xl border border-slate-700 bg-slate-900/80 p-1 ${className}`}
+      className={`inline-flex h-[42px] items-center rounded-xl border border-slate-700 bg-slate-900/80 p-1 ${className}`}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(option.value)}
-            className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex h-full flex-1 items-center justify-center rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
               active
                 ? 'bg-slate-700 text-slate-100 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'

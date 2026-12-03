@@ -32,7 +32,7 @@ export function Select({
       <select
         id={selectId}
         aria-invalid={Boolean(error)}
-        className={`w-full rounded-xl border bg-slate-900/80 px-3.5 py-2.5 text-sm text-slate-100 transition-colors focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 disabled:opacity-50 ${
+        className={`h-[42px] w-full rounded-xl border bg-slate-900/80 px-3.5 text-sm text-slate-100 transition-colors focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 disabled:opacity-50 ${
           error ? 'border-rose-500/70' : 'border-slate-700'
         } ${className}`}
         {...props}
